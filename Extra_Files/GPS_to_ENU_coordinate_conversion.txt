@@ -1,0 +1,124 @@
+GPS TO ENU COORDINATE CONVERSION
+================================
+
+1. INPUT GPS COORDINATES
+
+Latitude and longitude are normally supplied in degrees. Convert them to radians before using trigonometric functions:
+
+    angle_rad = angle_deg * pi / 180
+
+2. WGS84 ELLIPSOID PARAMETERS
+
+The conversion uses the WGS84 reference ellipsoid. The constants are defined as:
+
+    a = 6378137.0 m
+    f = 1 / 298.257223563
+    e^2 = f * (2 - f)
+    b = a * (1 - f)
+    e'^2 = (a^2 - b^2) / b^2
+
+Where:
+- a: semi-major axis (equatorial radius) of the WGS84 ellipsoid.
+- f: ellipsoid flattening.
+- e^2: square of the first eccentricity.
+- b: semi-minor axis (polar radius) of the WGS84 ellipsoid.
+- e'^2: square of the second eccentricity.
+
+3. CONVERT GEODETIC COORDINATES TO ECEF
+
+First, convert each GPS position into Earth-Centred, Earth-Fixed (ECEF) Cartesian coordinates. ECEF is a three-dimensional reference system whose origin is at the Earth's centre.
+
+Calculate the prime vertical radius of curvature:
+
+    N(phi) = a / sqrt(1 - e^2 * sin(phi)^2)
+
+Then calculate the ECEF coordinates:
+
+    X = (N(phi) + h) * cos(phi) * cos(lambda)
+    Y = (N(phi) + h) * cos(phi) * sin(lambda)
+    Z = (N(phi) * (1 - e^2) + h) * sin(phi)
+
+Where:
+- phi: latitude of the GPS point, in radians.
+- lambda: longitude of the GPS point, in radians.
+- h: ellipsoidal altitude, in metres.
+- N(phi): prime vertical radius of curvature at latitude phi.
+- X, Y, Z: ECEF Cartesian coordinates, in metres.
+
+The ECEF axes are defined as follows:
+- X: intersects the Equator and the Greenwich meridian.
+- Y: intersects the Equator at 90 degrees east longitude.
+- Z: points towards the North Pole.
+
+4. DEFINE THE LOCAL ENU ORIGIN
+
+A reference GPS position is selected as the origin of the local coordinate system.
+
+    origin_lat
+    origin_lon
+    origin_alt
+
+Convert this reference position to ECEF using the equations in section 3:
+
+    origin_ecef = (X0, Y0, Z0)
+
+The altitude is measured above the WGS84 ellipsoid.
+
+5. CALCULATE THE ECEF DIFFERENCE VECTOR
+
+Convert each GPS point to ECEF and subtract the ECEF coordinates of the origin:
+
+    delta = point_ecef - origin_ecef
+
+Component by component:
+
+    delta_X = X - X0
+    delta_Y = Y - Y0
+    delta_Z = Z - Z0
+
+This gives the point's position relative to the origin, still expressed in the global ECEF coordinate system.
+
+6. ROTATE THE DIFFERENCE VECTOR FROM ECEF TO ENU
+
+Rotate the difference vector to express it in a local coordinate system centred at the reference position.
+
+The ENU axes are:
+- East (E): tangent to the reference parallel, pointing east.
+- North (N): tangent to the reference meridian, pointing north.
+- Up (U): perpendicular to the WGS84 ellipsoid at the reference position, pointing outwards.
+
+Let phi0 and lambda0 be the latitude and longitude of the reference origin, respectively, in radians.
+
+The ECEF-to-ENU rotation matrix is:
+
+    R_ECEF_to_ENU =
+
+    [ -sin(lambda0),                 cos(lambda0),                0          ]
+    [ -sin(phi0)*cos(lambda0),      -sin(phi0)*sin(lambda0),     cos(phi0)  ]
+    [  cos(phi0)*cos(lambda0),       cos(phi0)*sin(lambda0),     sin(phi0)  ]
+
+The ENU coordinates are obtained by matrix multiplication:
+
+    [ E ]       [ delta_X ]
+    [ N ] = R * [ delta_Y ]
+    [ U ]       [ delta_Z ]
+
+Expanded into individual equations:
+
+    E = -sin(lambda0) * delta_X
+        + cos(lambda0) * delta_Y
+
+    N = -sin(phi0)*cos(lambda0) * delta_X
+        - sin(phi0)*sin(lambda0) * delta_Y
+        + cos(phi0) * delta_Z
+
+    U = cos(phi0)*cos(lambda0) * delta_X
+        + cos(phi0)*sin(lambda0) * delta_Y
+        + sin(phi0) * delta_Z
+
+Where:
+- E: East coordinate, in metres.
+- N: North coordinate, in metres.
+- U: Up coordinate, in metres.
+- R: ECEF-to-ENU rotation matrix.
+- delta_X, delta_Y, delta_Z: ECEF coordinate differences between the point and the origin.
