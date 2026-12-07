@@ -25,7 +25,7 @@ Based on the works analysed, the following families of approaches can be disting
 \begin{itemize}
     \item \textbf{Automatic image-based approaches.} They compare the camera image with previously registered 3D models of large areas (point clouds). The \textit{ar4wind} report refers to the literature on large-scale visual geo-localization~\cite{zamir2018geoloc} and to reviews of AR research~\cite{kim2018ismar}, but considers these solutions slow, error-prone and hard to transfer to arbitrary large areas~\cite[Sec.~1.2 and 2.2.2.1]{ar4wind2023}.
     \item \textbf{Proprietary visual positioning services.} The example mentioned is Google's \textit{Visual Positioning System} (VPS), available through the \textit{ARCore Geospatial API}. It depends on the provider's data (partly outdated) and only works along selected public roads, not on private property or in open spaces such as meadows and forests~\cite[Sec.~2.4]{ar4wind2023}.
-    \item \textbf{Manual, user-assisted calibration.} The user corrects position and orientation with the help of maps, reference points or 3D landscape models overlaid on the image. This is the approach adopted in \textit{ar4wind} (Section~\ref{sec:ar4wind_calibracao}) and in the application of Burkard and Fuchs-Kittowski~\cite{burkard2022gistam} (Section~\ref{sec:burkard2022}).
+    \item \textbf{Manual, user-assisted calibration.} The user corrects position and orientation with the help of maps, reference points or 3D landscape models overlaid on the image. This is the approach adopted in \textit{ar4wind} (Section~\ref{sec:ar4wind_calibracao}) and in the applications of Burkard and Fuchs-Kittowski~\cite{burkard2022gistam} (Section~\ref{sec:burkard2022}) and of Kilimann et al.~\cite{kilimann2019ar} (Section~\ref{sec:kilimann2019}).
     \item \textbf{Calibration from 2D--3D correspondences.} It estimates the intrinsic and extrinsic parameters of the camera by minimising the reprojection error of points with known geographic coordinates (Section~\ref{sec:sunkara})~\cite{sunkara2025}.
     \item \textbf{Calibration with georeferenced anchors.} An expert registers an anchor at a location beforehand, which then allows automatic calibration by ordinary users (Section~\ref{sec:ar4wind_metodoC}).
 \end{itemize}
@@ -208,6 +208,66 @@ The paper does not describe the protocol of these tests, the number of participa
 The authors identify the following limitations: the complexity of incorporating the geospatial data and their partial lack of availability, the large infrastructure needed to manage and provide such data for large areas, and the fact that the application was tested only in a small test area (Berlin and the Augsburg region), since the focus was on technical feasibility. As next steps, they plan a more intensive user evaluation, with emphasis on usability for non-experts and on making the calibration easier, and the integration and testing of other types of 3D models, such as textured, coloured surface and city models~\cite{burkard2022gistam}.
 
 %----------------------------------------------------------------------
+\subsection{AR Application for GIS-Referenced Landscape Planning Projects (Kilimann et al.)}
+\label{sec:kilimann2019}
+
+\begin{table}[htbp]
+\centering
+\caption{Work summary: AR application for mobile visualization of GIS-referenced landscape planning projects.}
+\label{tab:ficha_kilimann2019}
+\small
+\begin{tabular}{p{3.2cm}p{9.8cm}}
+\hline
+\textbf{Reference} & Kilimann, J.-E., Heitkamp, D. and Lensing, P., \textit{An Augmented Reality Application for Mobile Visualization of GIS-Referenced Landscape Planning Projects}, VRCAI 2019~\cite{kilimann2019ar} \\
+\textbf{Scope} & Mobile AR application that shows planned real-world objects (for example, wind turbines and power poles) at their geographic location, in support of landscape and urban planning \\
+\textbf{Focus in this chapter} & Manual correction of the device pose (position, orientation and height) and sky-based occlusion. The system overview and the GIS integration are not covered. \\
+\textbf{Platform} & Unity3D with AR Foundation (ARCore on Android and ARKit on iOS) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Context and Objectives}
+
+The paper addresses the planning of large structures such as wind turbines and power lines, where public acceptance is a decisive factor: according to the paper, about 20 percent of the currently approved wind power projects in Germany are subject to lawsuits. The authors developed an AR application that takes planned objects directly from a GIS and visualizes them in real time at their actual geographic location, as an alternative to maps, miniature models or photomontages placed in a still image~\cite{kilimann2019ar}. The application uses GPS for positioning, supplemented by AR feature tracking to obtain a constant and stable positional and rotational reading, and gathers sensor data on the fly to identify foreground objects, so that most scenes are displayed with mostly correct occlusion~\cite{kilimann2019ar}.
+
+\subsubsection{Calibration Method}
+\label{sec:kilimann2019_metodo}
+
+\paragraph{Sensor accuracy problem.} The original plan was to locate the user and orient the virtual world using the compass, the GPS, the accelerometer and the gyroscope. In preliminary tests, virtual objects placed at the positions of well-visible landmarks appeared noticeably off in the AR image. From logged position and rotation data compared with map data, the authors concluded that the error lay in the sensor readings~\cite{kilimann2019ar}:
+
+\begin{itemize}
+    \item the GPS position is inaccurate on the scale of a few metres, as also found by other researchers~\cite{schmid2014};
+    \item since the objects are very far away, inaccuracies in the compass heading cause large positional errors of the virtual objects;
+    \item the GPS elevation value is also inaccurate, which affects the displayed objects as well.
+\end{itemize}
+
+Small inaccuracies in position and alignment can add up to large errors in the visualization. The authors consider these errors tolerable for most applications, but not for infrastructure planning, and conclude that they must be dealt with. Since replacing the sensors of handheld devices by more accurate ones is not possible, the improvements have to come from workarounds, alternative data or manual user entry~\cite{kilimann2019ar}.
+
+\paragraph{Manual calibration procedure.} The application therefore lets the user manually adjust position, orientation and height, in three steps~\cite{kilimann2019ar}:
+
+\begin{enumerate}
+    \item \textbf{Position.} The user selects their position on an accurate map (a cached satellite map of the project area).
+    \item \textbf{Rotation.} Once the position is fixed, a decently visible landmark (for example, a church steeple) is used. Since AR content can already be placed at accurate geographic positions, a marker is put on the landmark, which can be chosen in preparation or in the field on the satellite map. The AR view then shows a virtual line where the landmark should be; because of the compass heading error, there is a difference between the virtual and the real landmark, and the user rotates the virtual world until the line ends up on top of the real object.
+    \item \textbf{Height.} Using the terrain height data provided by the map server, the user is placed at a default height above the terrain elevation. The height can be adjusted from there, for example when the device is used from an elevated position such as a building.
+\end{enumerate}
+
+After these three steps, the virtual world is considered adjusted to match the real one. The tracking itself relies on the sparse point cloud of image features and on the device tracking provided by AR Foundation on top of ARCore and ARKit~\cite{kilimann2019ar}.
+
+\paragraph{Occlusion by sky segmentation.} The only real-world depth information available is the sparse point cloud of image features. For distant, large objects such as wind turbines, the problem is simplified: in many cases everything that is not sky is in front of the turbine and the sky is behind it. The solution is a one-time manual selection of an image area that shows sky. A small set of sky colours is extracted from it with k-means clustering of the pixel colours, after converting them to an HSV (hexcone) representation, and a threshold on these colours marks each pixel of the image as sky or not sky, so that it is placed behind or in front of the virtual objects~\cite{kilimann2019ar}. The authors also tried to derive a depth for the whole image from the point cloud with an image-pyramid method, with mixed results: it depends on image features such as strong edges and corners, the feature extraction cannot be configured through the API, and few features are found on distant objects~\cite{kilimann2019ar}.
+
+Because the foreground/background model can be wrong, or not all of the sky recognised, the capture function also saves the sky mask, the depth and separate layers of camera image and virtual objects, so that misclassified areas can be corrected afterwards~\cite{kilimann2019ar}.
+
+\subsubsection{Evaluation and Results}
+
+The paper does not report a quantitative evaluation. While still under development, the application was ``well received'' in initial tests with potential end users. The authors acknowledge that checking and correcting the position and alignment means additional work for the user, so that the application is not as easy to use as first imagined, but argue that, given the sensor inaccuracies, there is no other way to ensure a correct visualization. They add that the same potential for user error exists in photomontages and other visualization methods, and that the AR application makes the visualization process easier and faster~\cite{kilimann2019ar}. The paper gives no accuracy figures for the calibration and no details on the tests, such as the number of participants.
+
+\subsubsection{Limitations and Relation to the Other Works}
+
+The calibration depends on the user choosing a suitable landmark and on its identification both on the map and in the real scene. The sky segmentation is based on a single manual selection and a colour threshold, and the paper itself reports cases where the sky is not fully recognised. The rotation step corrects the orientation only, and the height relies on a default offset above the terrain data, unless the user adjusts it~\cite{kilimann2019ar}.
+
+This work was developed in collaboration with LandPlan OS GmbH~\cite{kilimann2019ar}, and the GISTAM paper~\cite{burkard2022gistam} identifies it as the basis of the LandPlan OS prototype (``MoDal-MR'') that registers the device with manually defined point-like reference markers. Its position, landmark rotation and sky-selection steps correspond to method~A of the \textit{ar4wind} report (Section~\ref{sec:ar4wind_metodoA})~\cite{ar4wind2023}. Compared with it, the calibration with 3D models (Sections~\ref{sec:ar4wind_metodoB} and~\ref{sec:burkard2022}) replaces the reference marker by a virtual model of the surroundings and handles occlusion with that same model instead of a sky colour mask.
+
+%----------------------------------------------------------------------
 \subsection{Camera Calibration from Pixels and GPS Coordinates (Sunkara)}
 \label{sec:sunkara}
 
@@ -334,7 +394,6 @@ The work is divided into two parts, which go from a controlled dataset to real c
 
 \begin{figure}[htbp]
 \centering
-% TODO: adjust the path to match the template's folder structure.
 \includegraphics[width=0.7\textwidth]{figs/leave_one_out_camera_centers.png}
 \caption{Camera centres recovered (ENU frame) in the runs of the \textit{leave-one-out} analysis~\cite{sunkara2025}.}
 \label{fig:sunkara_loo}
