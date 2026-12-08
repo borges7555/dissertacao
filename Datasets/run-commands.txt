@@ -1,5 +1,9 @@
-python click_correspondences.py --image aerial-ref-match-dataset/original/022_4K0G0816.jpg --dop aerial-ref-match-dataset/dop/022_4K0G0816_DS.tif --dsm aerial-ref-match-dataset/dsm/022_4K0G0816_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out aerial-ref-match-dataset/points_022.csv
+python click_correspondences.py --image aerial-ref-match-dataset/original/022_4K0G0816.jpg --dop aerial-ref-match-dataset/dop/022_4K0G0816_DS.tif --dsm aerial-ref-match-dataset/dsm/022_4K0G0816_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out points_022.csv
 
-python click_correspondences.py --image aerial-ref-match-dataset/original/028_4K0G0049.jpg --dop aerial-ref-match-dataset/dop/028_4K0G0049_DS.tif --dsm aerial-ref-match-dataset/dsm/028_4K0G0049_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out aerial-ref-match-dataset/points_028.csv
+python click_correspondences.py --image aerial-ref-match-dataset/original/028_4K0G0049.jpg --dop aerial-ref-match-dataset/dop/028_4K0G0049_DS.tif --dsm aerial-ref-match-dataset/dsm/028_4K0G0049_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out points_028.csv
 
-python click_correspondences.py --image aerial-ref-match-dataset/original/038_4K0G0047.jpg --dop aerial-ref-match-dataset/dop/038_4K0G0047_DS.tif --dsm aerial-ref-match-dataset/dsm/038_4K0G0047_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out aerial-ref-match-dataset/points_038.csv
+python click_correspondences.py --image aerial-ref-match-dataset/original/038_4K0G0047.jpg --dop aerial-ref-match-dataset/dop/038_4K0G0047_DS.tif --dsm aerial-ref-match-dataset/dsm/038_4K0G0047_SQ.tif --metadata aerial-ref-match-dataset/metadata.json --out points_038.csv
+
+//////////
+
+python fit_real_dlr.py --csv points_022.csv --name 022_4K0G0816 --metadata aerial-ref-match-dataset/metadata.json --script ../Medium_example/script.py
