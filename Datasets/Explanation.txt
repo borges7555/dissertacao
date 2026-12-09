@@ -1,0 +1,23 @@
+validate_synthetic_dlr.py (synthetic test):
+    - DLR model. load_cameras reads metadata.json (the values are comma-separated strings).
+      geo2img is the function from the .c file implemented in NumPy: it subtracts T, applies R, divides by depth, applies radial distortion, and adds the principal point.
+      undistort_pixels reverses the distortion iteratively, because the model only provides the “undistorted to distorted” direction.
+    - Points. make_points randomly generates (X, Y) positions in a square around the camera nadir, reads Z from the DSM (or uses synthetic terrain), and keeps only points whose true projection falls inside the image with a margin.
+    - Coordinate frames. The Frames class converts UTM to ENU in two ways: direct (UTM minus the origin) or geodetic (UTM -> lat/lon with pyproj -> ENU as in script.py).
+      It also computes the small rotation between the ENU and UTM axes to compare the estimated rotation with the true rotation.
+    - Cases. evaluate_case generates pixels with geo2img (distortion on/off, real principal point or image center), optionally corrects them (cases D and E), adds noise, calls fit_camera, and compares the focal length,
+      position (converted to UTM and subtracted from T), and rotation.
+    - main. Reads CONFIG and IMAGES, calculates the height above the terrain using the DSM, and prints a table for each image with the median errors for cases A to E.
+
+click_correspondences.py (creates the correspondences):
+    - Displays the photo and DOP side by side with matplotlib. A click in one panel remains a pending point; Enter confirms the pair.
+    - Converts the DOP click to UTM using the GeoTIFF geotransform (adding 0.5 px, because imshow coordinates have the pixel center at integer coordinates) and reads Z from the DSM at X, Y.
+      It rejects the point if it is outside the DSM or has no data.
+    - Writes the CSV (id,col,row,X,Y,Z) for every accepted point and resumes sessions by reading the existing CSV.
+    - With --metadata, draws the approximate outline of the photo on the DOP. It casts rays from the four image corners using the DLR model up to a plane at the DSM height below the camera.
+
+fit_real_dlr.py (real test):
+    - Reads the CSV and performs three tasks:
+        - Data verification. Projects each (X, Y, Z) using the true camera and compares it with the clicked pixel. The residuals measure errors in the clicks and the DOP/DSM.
+        - script.py adjustments. Runs fit_camera with raw pixels, with distortion removed, and with distortion removed and the principal point moved to the center.
+        - Pose only. Uses cv2.solvePnP with the focal length and principal point from the metadata, for raw pixels and pixels with distortion removed. Compares the position and rotation with T and R.

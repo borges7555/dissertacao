@@ -26,7 +26,7 @@ CAMERA_SOURCE = 1
 # Resolução pedida à câmara (largura, altura). O OpenCV pode ignorar o que está
 # definido na app do DroidCam, por isso pede-se aqui e confirma-se no fim.
 # Usar None para a resolução por defeito.
-CAPTURE_SIZE = (1280, 720)
+CAPTURE_SIZE = (1920, 1080)
 
 NUM_IMAGES = 20         # nº de vistas a capturar
 OUTPUT_FILE = 'camera_phone.npz'   # mudar o nome para não sobrescrever calibrações anteriores
@@ -36,7 +36,7 @@ OUTPUT_FILE = 'camera_phone.npz'   # mudar o nome para não sobrescrever calibra
 # cv2.CALIB_FIX_K2 + cv2.CALIB_FIX_K3 para estabilizar a distância focal.
 CALIB_FLAGS = 0
 
-# Cantos INTERNOS do tabuleiro (confirmar contando no vosso padrão!)
+# Cantos INTERNOS do tabuleiro
 board_h = 9
 board_w = 6
 
