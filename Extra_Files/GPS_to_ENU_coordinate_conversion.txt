@@ -93,7 +93,7 @@ The ECEF-to-ENU rotation matrix is:
 
     R_ECEF_to_ENU =
 
-    [ -sin(lambda0),                 cos(lambda0),                0          ]
+    [ -sin(lambda0),                 cos(lambda0),               0          ]
     [ -sin(phi0)*cos(lambda0),      -sin(phi0)*sin(lambda0),     cos(phi0)  ]
     [  cos(phi0)*cos(lambda0),       cos(phi0)*sin(lambda0),     sin(phi0)  ]
 
